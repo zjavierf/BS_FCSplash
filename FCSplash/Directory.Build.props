@@ -7,12 +7,12 @@
     <PluginId>FCSplash</PluginId>
     <PluginName>FCSplash</PluginName>
     <Authors>zjavierf</Authors>
-    <Version>0.4.1</Version>
+    <Version>0.5.0</Version>
     <GameVersion>1.40.8</GameVersion>
     <Description>Shows a splash animation when you FC</Description>
     <!--<PluginIcon></PluginIcon>-->
-    <!--<ProjectSource>https://github.com/unknownjwly/BS_FCSplash</ProjectSource>-->
-    <!--<ProjectHome>https://github.com/unknownjwly/BS_FCSplash</ProjectHome>-->
+    <!--<ProjectSource>https://github.com/zjavierf/BS_FCSplash</ProjectSource>-->
+    <!--<ProjectHome>https://github.com/zjavierf/BS_FCSplash</ProjectHome>-->
     <!--<DonateUrl></DonateUrl>-->
   </PropertyGroup>
 
