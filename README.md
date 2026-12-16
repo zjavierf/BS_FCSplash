@@ -1,15 +1,15 @@
 <div align="center">
 
-# FCSplash 0.5.0 | Reworked Update
+# FCSplash 0.5.1 | Reworked Update
 
-<img width="800" height="493" alt="FCSplash 0 5 0" src="https://github.com/user-attachments/assets/b41d5edb-a48a-45fc-9bbb-d11d97ef4f93" />
+<img width="800" height="493" alt="FCSplash 0 5 1" src="https://github.com/user-attachments/assets/b41d5edb-a48a-45fc-9bbb-d11d97ef4f93" />
 
 <p>
   <img src="https://img.shields.io/badge/Status-Release-blue" alt="Status Release">
-  <img src="https://img.shields.io/badge/Version-v0.5.0-purple" alt="0.5.0">
+  <img src="https://img.shields.io/badge/Version-v0.5.1-purple" alt="0.5.1">
 </p>
 
-A Beat Saber mod that adds a splash animation at the end if you Full Combo a song with custom image support.
+A Beat Saber mod that adds a splash animation at the end of a song on Full Combo—or on the last note without FC when enabled—with custom image, GIF, text, effect, and audio support.
 
 </div>
 
@@ -26,11 +26,12 @@ A Beat Saber mod that adds a splash animation at the end if you Full Combo a son
 # Features
 
 - Very in-depth UI with live preview, audio preview, and folder shortcut
+- Optional **Show without FC** mode to trigger on the last note even if you break combo
 - 3D text (5-layer depth stack)
 - Custom text with color, font size, bold, and italic options
 - Dynamic rounded corners on images and GIFs
 - Randomize image and audio feature (avoids repeating the last pick)
-- Fireworks when you FC with colour customization
+- Fireworks when the splash appears with colour customization
 - Delays taking you back to the results screen so you can actually appreciate the mod 💀
 - Custom audio (`.wav`, `.ogg`, `.mp3`) and pre-packaged fallback tick sound
 - Smooth animations (`Jackpot Spin`, easing curves, bounciness, hover, and tilt)
@@ -48,9 +49,10 @@ Found in `UserData/FCSplash.json`:
 | :--- | :--- | :--- | :--- |
 | Mod Enabled | `bool` | `true` | Enables / Disable the mod |
 | Disable in Replays | `bool` | `true` | Skips spawning splashes during active BeatLeader replays |
+| Show without FC | `bool` | `false` | Spawns the splash on the final note and applies the finish delay even without a Full Combo |
 | Size | `float` | `0.8` | Global Splash Scale (`0.1` – `5.0`) |
 | Splash Distance | `float` | `3.5` | Distance away from the player (`0.0` – `10.0`) |
-| Post-Song Wait Time | `float` | `2.0` | How long the game waits before taking you back after finishing the level on an FC (`0.0` – `15.0`) |
+| Post-Song Wait Time | `float` | `2.0` | How long the game waits before taking you back after finishing the level (`0.0` – `15.0`) |
 | Round Corners | `bool` | `true` | Toggle Rounded Corners for Images and GIF's |
 | Randomize Image | `bool` | `false` | Picks a random image or GIF instead of the selected one |
 | Selected Image | `string` | `""` | File name of the selected image or GIF |
@@ -88,7 +90,7 @@ Found in `UserData/FCSplash.json`:
 
 | Setting | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| Enable Audio | `bool` | `true` | Plays a sound effect when an FC splash triggers |
+| Enable Audio | `bool` | `true` | Plays a sound effect when a splash triggers |
 | Audio Volume | `float` | `100` | Audio volume percentage (`0` – `100`) |
 | Randomize Sound | `bool` | `false` | Picks a random sound instead of the selected one |
 | Selected Audio | `string` | `""` | File name of the selected audio file |
@@ -101,7 +103,7 @@ Found in `UserData/FCSplash.json`:
 2. Place 1 or more images in "UserData/FCSplash/Images & Gifs"
 3. [OPTIONAL] Place 1 or more sounds in "UserData/FCSplash/Sounds"
 4. Configure your settings in the In-Game Mod Menu
-5. Full Combo (FC) a song.
+5. Full Combo (FC) a song—or clear the final note with **Show without FC** enabled.
 
 ---
 
