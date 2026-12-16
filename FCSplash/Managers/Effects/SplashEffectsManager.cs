@@ -16,7 +16,7 @@ public class SplashEffectsManager
     {
         CancelPendingFirework();
 
-        if (splashObj == null) return;
+        if (splashObj == null || !PluginConfig.Instance.General.EnableMod) return;
 
         if (PluginConfig.Instance.Particles.EnableFireworks)
         {
@@ -37,7 +37,7 @@ public class SplashEffectsManager
         CancelPendingFirework();
         _fireworkEffects.CleanupPool();
     }
-
+    
     private void CancelPendingFirework()
     {
         if (_pendingFireworkRoutine != null)

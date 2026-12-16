@@ -28,6 +28,12 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
 
     private void MarkDirty() => _isConfigDirty = true;
 
+    private void SaveImmediate()
+    {
+        _isConfigDirty = false;
+        PluginConfig.Save();
+    }
+
     private void FlushConfigIfDirty()
     {
         if (!_isConfigDirty) return;
@@ -42,13 +48,24 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.General.EnableMod = value;
-            MarkDirty();
+            SaveImmediate();
             if (!value)
             {
                 _previewController.StopSplashPreview();
                 SplashSpawner.HidePooledDisplay();
                 Plugin.AudioManager?.StopActiveAudio();
             }
+        }
+    }
+
+    [UIValue("show-at-last-note-no-fc")]
+    public bool ShowAtLastNoteWithoutFc
+    {
+        get => Cfg.General.ShowAtLastNoteWithoutFc;
+        set
+        {
+            Cfg.General.ShowAtLastNoteWithoutFc = value;
+            SaveImmediate();
         }
     }
 
@@ -59,7 +76,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.General.DisableInReplays = value;
-            MarkDirty();
+            SaveImmediate();
         }
     }
 
@@ -104,8 +121,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         {
             if (Cfg.General.EnableRoundCorners == value) return;
             Cfg.General.EnableRoundCorners = value;
-            _isConfigDirty = false;
-            PluginConfig.Save();
+            SaveImmediate();
             _previewController.StopSplashPreview();
             SplashSpawner.DespawnActiveDisplay();
             SplashImageCache.TriggerReloadOnToggle();
@@ -119,7 +135,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.Animation.EnableHoverMotion = value;
-            MarkDirty();
+            SaveImmediate();
             if (!value)
             {
                 SplashPool.PooledHoverMotion?.ResetPosition();
@@ -134,7 +150,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.Animation.EnableTiltMotion = value;
-            MarkDirty();
+            SaveImmediate();
             if (!value)
             {
                 SplashPool.PooledHoverMotion?.ResetTilt();
@@ -149,7 +165,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.General.EnableRandomImage = value;
-            MarkDirty();
+            SaveImmediate();
         }
     }
 
@@ -160,7 +176,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.Text.EnableText = value;
-            MarkDirty();
+            SaveImmediate();
         }
     }
 
@@ -171,7 +187,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.Text.Enable3DText = value;
-            MarkDirty();
+            SaveImmediate();
         }
     }
 
@@ -193,7 +209,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.Text.EnableBold = value;
-            MarkDirty();
+            SaveImmediate();
         }
     }
 
@@ -204,7 +220,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.Text.EnableItalic = value;
-            MarkDirty();
+            SaveImmediate();
         }
     }
 
@@ -237,7 +253,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.Particles.EnableFireworks = value;
-            MarkDirty();
+            SaveImmediate();
         }
     }
 
@@ -287,7 +303,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.Animation.EnableBounciness = value;
-            MarkDirty();
+            SaveImmediate();
         }
     }
 
@@ -298,7 +314,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.Audio.EnableAudio = value;
-            MarkDirty();
+            SaveImmediate();
         }
     }
 
@@ -320,7 +336,7 @@ public class FcSplashSettingsViewController : BSMLAutomaticViewController
         set
         {
             Cfg.Audio.RandomAudio = value;
-            MarkDirty();
+            SaveImmediate();
         }
     }
 

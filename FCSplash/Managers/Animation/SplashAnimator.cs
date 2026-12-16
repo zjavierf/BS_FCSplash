@@ -49,7 +49,7 @@ public class SplashAnimator : MonoBehaviour
 
     private void Update()
     {
-        if (!_isAnimating || _targetTransform == null)
+        if (!_isAnimating || _targetTransform == null || !PluginConfig.Instance.General.EnableMod)
         {
             _isAnimating = false;
             enabled = false;

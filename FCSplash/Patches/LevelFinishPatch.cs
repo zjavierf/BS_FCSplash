@@ -33,19 +33,31 @@ public class LevelFinishPatch
         _isDelayWaiting = false;
     }
 
+    private static bool ShouldDelayLevelFinish()
+    {
+        var general = PluginConfig.Instance.General;
+        if (!general.EnableMod)
+        {
+            return false;
+        }
+
+        if (general.DisableInReplays && BeatLeaderReplayDetector.IsBeatLeaderReplayActive())
+        {
+            return false;
+        }
+
+        FcTrackerManager? tracker = FcTrackerManager.Instance;
+        if (tracker == null)
+        {
+            return false;
+        }
+
+        return tracker.HasTriggeredSplash || (general.ShowAtLastNoteWithoutFc && !tracker.IsCurrentRunFc);
+    }
+
     public static bool Prefix(StandardLevelFinishedController __instance)
     {
-        if (_isDelayedRunning || !PluginConfig.Instance.General.EnableMod)
-        {
-            return true;
-        }
-
-        if (PluginConfig.Instance.General.DisableInReplays && BeatLeaderReplayDetector.IsBeatLeaderReplayActive())
-        {
-            return true;
-        }
-
-        if (FcTrackerManager.Instance == null || !FcTrackerManager.Instance.HasTriggeredFc)
+        if (__instance == null || _isDelayedRunning || !ShouldDelayLevelFinish())
         {
             return true;
         }
@@ -73,7 +85,7 @@ public class LevelFinishPatch
         try
         {
             yield return new WaitForSecondsRealtime(delay);
-            if (generation != _delayGeneration)
+            if (generation != _delayGeneration || !ShouldDelayLevelFinish())
             {
                 yield break;
             }
@@ -81,11 +93,6 @@ public class LevelFinishPatch
             _isDelayWaiting = false;
 
             if (instance == null || !instance.isActiveAndEnabled || StartLevelFinishedMethod == null)
-            {
-                yield break;
-            }
-
-            if (FcTrackerManager.Instance == null || !FcTrackerManager.Instance.HasTriggeredFc)
             {
                 yield break;
             }

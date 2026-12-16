@@ -28,6 +28,7 @@ public class PluginConfig
     public class GeneralSettings
     {
         public bool EnableMod { get; set; } = true;
+        public bool ShowAtLastNoteWithoutFc { get; set; } = false;
         public bool DisableInReplays { get; set; } = true;
         public float GlobalScaleMultiplier { get; set; } = 0.8f;
         public float ZPositionDistance { get; set; } = 3.5f;

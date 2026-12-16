@@ -32,6 +32,7 @@
             <vertical vertical-fit="PreferredSize" anchor-pos-y="20" pref-height="60" pref-width="110" bg="round-rect-panel" bg-alpha="0.7">
                 <scroll-view spacing="0" pref-height="60" child-expand-width="true">
                     <toggle-setting apply-on-change="true" text="Mod Enabled" value="mod-enabled" bind-value="true"/>
+                    <toggle-setting apply-on-change="true" text="Show without FC" value="show-at-last-note-no-fc" bind-value="true"/>
                     <toggle-setting apply-on-change="true" text="Disable in BeatLeader Replays" value="disable-in-replays" bind-value="true"/>
                     <horizontal><text text=" " font-size="4" color="#00000000"/></horizontal>
                     <slider-setting apply-on-change="true" text="Size" integer-only="false" increment="0.1" min="0.1" max="5" show-buttons="true" value="global-scale" bind-value="true"/>

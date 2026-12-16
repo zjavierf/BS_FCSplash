@@ -20,11 +20,12 @@ public class FcTrackerManager : IInitializable, IDisposable, ITickable
     private readonly HashSet<NoteData> _remainingNotes = new();
     private Coroutine? _poolWarmRoutine;
     private bool _isFullCombo = true;
-    private bool _hasTriggeredFc;
+    private bool _hasTriggeredSplash;
     private float _lastNoteTime;
 
     public static FcTrackerManager? Instance { get; private set; }
-    public bool HasTriggeredFc => _hasTriggeredFc;
+    public bool HasTriggeredSplash => _hasTriggeredSplash;
+    public bool HasTriggeredFc => _hasTriggeredSplash && _isFullCombo;
     public bool IsCurrentRunFc => _isFullCombo;
 
     [Inject]
@@ -45,7 +46,7 @@ public class FcTrackerManager : IInitializable, IDisposable, ITickable
         LevelFinishPatch.CancelPendingDelay();
         _remainingNotes.Clear();
         _isFullCombo = true;
-        _hasTriggeredFc = false;
+        _hasTriggeredSplash = false;
         _lastNoteTime = 0f;
 
         if (!PluginConfig.Instance.General.EnableMod)
@@ -86,6 +87,11 @@ public class FcTrackerManager : IInitializable, IDisposable, ITickable
     {
         if (!PluginConfig.Instance.General.EnableMod)
         {
+            if (SplashPool.PooledCanvas != null && SplashPool.PooledCanvas.activeSelf)
+            {
+                SplashSpawner.HidePooledDisplay();
+                _effectsManager.Cleanup();
+            }
             return;
         }
 
@@ -156,7 +162,6 @@ public class FcTrackerManager : IInitializable, IDisposable, ITickable
     private void BreakCombo()
     {
         _isFullCombo = false;
-        _hasTriggeredFc = false;
     }
 
     private void OnComboBroken()
@@ -164,8 +169,59 @@ public class FcTrackerManager : IInitializable, IDisposable, ITickable
         BreakCombo();
     }
 
+    private void TryTriggerOnLastNote()
+    {
+        if (!PluginConfig.Instance.General.EnableMod)
+        {
+            SplashSpawner.HidePooledDisplay();
+            return;
+        }
+
+        if (_hasTriggeredSplash || _remainingNotes.Count > 0)
+        {
+            return;
+        }
+
+        bool allowWithoutFc = PluginConfig.Instance.General.ShowAtLastNoteWithoutFc;
+        if (!_isFullCombo && !allowWithoutFc)
+        {
+            return;
+        }
+
+        if (PluginConfig.Instance.General.DisableInReplays && BeatLeaderReplayDetector.IsBeatLeaderReplayActive())
+        {
+            return;
+        }
+
+        _hasTriggeredSplash = true;
+        GameObject? splashCanvasObj = SplashSpawner.SpawnDisplay();
+        if (splashCanvasObj != null)
+        {
+            if (!splashCanvasObj.activeSelf)
+            {
+                splashCanvasObj.SetActive(true);
+            }
+
+            Canvas? canvas = splashCanvasObj.GetComponent<Canvas>();
+            string camName = canvas?.worldCamera != null ? canvas.worldCamera.name : "null";
+            Plugin.Log.Info(
+                $"[FcTrackerManager] Spawned splash (FC={_isFullCombo}, NoFcMode={allowWithoutFc}). Active={splashCanvasObj.activeInHierarchy}, Camera={camName}, Pos={splashCanvasObj.transform.position}");
+        }
+        else
+        {
+            Plugin.Log.Warn("[FcTrackerManager] SpawnDisplay returned null on last note.");
+        }
+
+        _effectsManager.TriggerConfiguredEffects(splashCanvasObj);
+    }
+
     private void OnNoteWasMissed(NoteController noteController)
     {
+        if (!PluginConfig.Instance.General.EnableMod)
+        {
+            return;
+        }
+
         NoteData? noteData = noteController?.noteData;
         if (!IsTargetNote(noteData))
         {
@@ -174,6 +230,7 @@ public class FcTrackerManager : IInitializable, IDisposable, ITickable
 
         _remainingNotes.Remove(noteData!);
         BreakCombo();
+        TryTriggerOnLastNote();
     }
 
     private void OnNoteWasCut(NoteController noteController, in NoteCutInfo noteCutInfo)
@@ -195,41 +252,8 @@ public class FcTrackerManager : IInitializable, IDisposable, ITickable
         if (!noteCutInfo.allIsOK)
         {
             BreakCombo();
-            return;
         }
 
-        if (_hasTriggeredFc || !_isFullCombo)
-        {
-            return;
-        }
-
-        if (_remainingNotes.Count == 0)
-        {
-            if (PluginConfig.Instance.General.DisableInReplays && BeatLeaderReplayDetector.IsBeatLeaderReplayActive())
-            {
-                return;
-            }
-
-            _hasTriggeredFc = true;
-            GameObject? splashCanvasObj = SplashSpawner.SpawnDisplay();
-            if (splashCanvasObj != null)
-            {
-                if (!splashCanvasObj.activeSelf)
-                {
-                    splashCanvasObj.SetActive(true);
-                }
-
-                Canvas? canvas = splashCanvasObj.GetComponent<Canvas>();
-                string camName = canvas?.worldCamera != null ? canvas.worldCamera.name : "null";
-                Plugin.Log.Info(
-                    $"[FcTrackerManager] Spawned FC splash. Active={splashCanvasObj.activeInHierarchy}, Camera={camName}, Pos={splashCanvasObj.transform.position}");
-            }
-            else
-            {
-                Plugin.Log.Warn("[FcTrackerManager] SpawnDisplay returned null on FC.");
-            }
-
-            _effectsManager.TriggerConfiguredEffects(splashCanvasObj);
-        }
+        TryTriggerOnLastNote();
     }
 }
